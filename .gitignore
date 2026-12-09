@@ -1,0 +1,23 @@
+# MRS / Eclipse build outputs
+Debug/
+Release/
+obj/
+.mrs/
+.settings/
+*.o
+*.d
+*.elf
+*.hex
+*.bin
+*.map
+*.lst
+*.su
+
+# OS
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Vendor datasheets (not redistributed)
+doc/refer/*.pdf
+doc/refer/*.PDF
