@@ -6,7 +6,8 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
-Set-Location $root
+$proj = Join-Path $root 'prj/CH32V003F4U'
+Set-Location $proj
 
 $gcc = Join-Path $Toolchain 'riscv-none-embed-gcc.exe'
 $objcopy = Join-Path $Toolchain 'riscv-none-embed-objcopy.exe'
@@ -33,7 +34,7 @@ $ldflags = $arch + @(
 )
 
 $buildDir = 'obj'
-$target = Join-Path $buildDir 'temp_box_v2'
+$target = Join-Path $buildDir 'CH32V003F4U'
 $sources = @()
 foreach ($dir in @('User', 'Core', 'Debug', 'Peripheral/src')) {
     $sources += Get-ChildItem $dir -Filter *.c -File
@@ -44,7 +45,7 @@ New-Item -ItemType Directory -Force $buildDir | Out-Null
 
 $objects = @()
 foreach ($src in $sources) {
-    $rel = $src.FullName.Substring($root.Length + 1)
+    $rel = $src.FullName.Substring($proj.Length + 1)
     $obj = Join-Path $buildDir ($rel -replace '\\', '/' -replace '\.(c|S)$', '.o')
     $objDir = Split-Path -Parent $obj
     New-Item -ItemType Directory -Force $objDir | Out-Null
@@ -56,7 +57,7 @@ foreach ($src in $sources) {
 }
 
 Write-Host "LD  $target.elf"
-& $gcc @ldflags '-Wl,-Map,obj/temp_box_v2.map' '-o' "$target.elf" @objects
+& $gcc @ldflags '-Wl,-Map,obj/CH32V003F4U.map' '-o' "$target.elf" @objects
 if ($LASTEXITCODE -ne 0) { throw 'Link failed' }
 
 & $objcopy '-O' 'ihex' "$target.elf" "$target.hex"

@@ -190,24 +190,27 @@
 
 ```
 temp_box_v2/
-├── Core/                    # core_riscv.c/h（从上一代复制）
-├── Peripheral/              # WCH 标准外设库（inc/src）
-├── Startup/startup_ch32v00x.S
-├── Ld/Link.ld
-├── User/
-│   ├── main.c               # 初始化顺序 + 主循环
-│   ├── app_config.h         # 全部可调宏（§7）
-│   ├── board.c/.h           # 引脚宏 + GPIO/EXTI 初始化
-│   ├── tick.c/.h            # 毫秒时基
-│   ├── adc.c/.h             # 单通道按需采样 + 均值
-│   ├── key.c/.h             # 按键事件识别
-│   ├── led.c/.h             # RGB 效果引擎
-│   ├── thermal.c/.h         # 温度换算 + 加热控制 + 档位区间
-│   ├── battery.c/.h         # 电量状态机
-│   ├── knob.c/.h            # 旋钮档位
-│   ├── power.c/.h           # 关机/待机/唤醒判定
-│   └── ntc_table.h          # 生成的 ADC→温度 查表
-├── tools/gen_ntc_table.py   # （可选）查表生成脚本
+├── prj/CH32V003F4U/          # MRS 工程（官方 CH32V003F4U6 模板）
+│   ├── Core/                 # core_riscv.c/h
+│   ├── Peripheral/           # WCH 标准外设库（inc/src）
+│   ├── Startup/startup_ch32v00x.S
+│   ├── Ld/Link.ld
+│   ├── Debug/                # debug.c/h（printf 重定向）
+│   └── User/
+│       ├── main.c            # 初始化顺序 + 主循环
+│       ├── app_config.h      # 全部可调宏（§7）
+│       ├── board.c/.h        # 引脚宏 + GPIO/EXTI 初始化
+│       ├── tick.c/.h         # 毫秒时基
+│       ├── adc.c/.h          # 单通道按需采样 + 均值
+│       ├── key.c/.h          # 按键事件识别
+│       ├── led.c/.h          # RGB 效果引擎
+│       ├── thermal.c/.h      # 温度换算 + 加热控制 + 档位区间
+│       ├── battery.c/.h      # 电量状态机
+│       ├── knob.c/.h         # 旋钮档位
+│       ├── power.c/.h        # 关机/待机/唤醒判定
+│       └── ntc_table.h       # 生成的 ADC→温度 查表
+├── tools/gen_ntc_table.py    # 查表生成脚本
+├── build.ps1                 # 命令行构建
 └── doc/
 ```
 
@@ -447,11 +450,11 @@ sequenceDiagram
 
 > 顺序执行：M0 → M1 → M2 → M3 → M4 → M5（M1 的待机可与 M4 并行）。每个里程碑结束必须可编译、可运行。
 >
-> **实施状态（2026-12-11）**：M0~M4 固件代码已完成，`build.ps1` 编译通过。调试版 Flash 11.8 KB / RAM 0.58 KB，发布版（`-LogEnabled 0`）Flash 6.2 KB / RAM 0.45 KB。`[x]` 表示代码完成，硬件实测项仍待上板验证。
+> **实施状态（2026-12-11）**：M0~M4 固件代码已完成并整合到 `prj/CH32V003F4U` 工程，`build.ps1` 编译通过。调试版 Flash 11.9 KB / RAM 0.58 KB，发布版（`-LogEnabled 0`）Flash 6.2 KB / RAM 0.45 KB。`[x]` 表示代码完成，硬件实测项仍待上板验证。
 
 ### M0 工程骨架与硬件点亮（约 0.5 天）
 
-- [x] 用 MRS 创建 `temp_box_v2` 工程（CH32V003F4U6），复制 `Core/Peripheral/Startup/Ld`
+- [x] 整合到 `prj/CH32V003F4U` 空白工程（官方 CH32V003F4U6 模板）
 - [x] HSI 24 MHz 时钟 + SysTick 毫秒时基（`TICKS_PER_MS` 由时钟换算，上板后串口校准）
 - [x] USART1 PD5 @115200 日志（`LOG_EN` 条件编译）
 - [x] `board.c`：全部引脚宏与初始化（含未用引脚下拉）

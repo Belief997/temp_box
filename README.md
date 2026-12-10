@@ -7,28 +7,28 @@
 ## 目录
 
 ```
-Core/ Peripheral/ Startup/ Ld/ Debug/   WCH 官方库与启动文件
-User/
-  main.c        初始化与调度循环
-  app_config.h  全部可调宏
-  board.*       引脚与 GPIO/EXTI
-  tick.*        毫秒时基
-  adc.*         ADC 单次采样
-  ntc_table.h   NTC 查表（-40~60 ℃，脚本生成）
-  thermal.*     温度换算、加热滞环
-  battery.*     电量采样与分级
-  knob.*        旋钮档位
-  led.*         RGB 效果
-  key.*         按键事件
-  power.*       关机/待机/唤醒
-  app.*         系统状态机与会话定时
+prj/CH32V003F4U/          MRS 工程（Core/ Peripheral/ Startup/ Ld/ Debug/ 工程文件）
+  User/
+    main.c        初始化与调度循环
+    app_config.h  全部可调宏
+    board.*       引脚与 GPIO/EXTI
+    tick.*        毫秒时基
+    adc.*         ADC 单次采样
+    ntc_table.h   NTC 查表（-40~60 ℃，脚本生成）
+    thermal.*     温度换算、加热滞环
+    battery.*     电量采样与分级
+    knob.*        旋钮档位
+    led.*         RGB 效果
+    key.*         按键事件
+    power.*       关机/待机/唤醒
+    app.*         系统状态机与会话定时
 tools/gen_ntc_table.py   重新生成 ntc_table.h
 build.ps1                命令行构建
 ```
 
 ## 构建
 
-MRS 直接打开工程（.project / .cproject / .template）。
+MRS 直接打开 `prj/CH32V003F4U` 工程（.project / .cproject / .template）。
 
 命令行（MRS3 自带工具链）：
 
@@ -38,7 +38,13 @@ powershell -ExecutionPolicy Bypass -File build.ps1 -LogEnabled 0        # 发布
 powershell -ExecutionPolicy Bypass -File build.ps1 -TimeScale 60        # 定时加速
 ```
 
-输出 `obj/temp_box_v2.elf/.hex`。串口 log：PD5，115200。
+输出 `prj/CH32V003F4U/obj/CH32V003F4U.elf/.hex`。串口 log：PD5，115200。
+
+重新生成 NTC 查表：
+
+```powershell
+python tools/gen_ntc_table.py > prj/CH32V003F4U/User/ntc_table.h
+```
 
 ## 交互摘要
 

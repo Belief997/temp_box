@@ -1,6 +1,6 @@
 Mcu Type=CH32V00x
 Address=0x08000000
-Target Path=obj/temp_box_v2.hex
+Target Path=obj/CH32V003F4U.hex
 Erase All=true
 Program=true
 Verify=true
