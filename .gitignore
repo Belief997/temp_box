@@ -1,7 +1,6 @@
 # MRS / Eclipse build outputs
-Debug/
-Release/
 obj/
+Release/
 .mrs/
 .settings/
 *.o

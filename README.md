@@ -1,0 +1,56 @@
+# temp_box_v2
+
+便携恒温盒固件：CH32V003F4U6（QFN20，3V3），NTC 测温 + 加热片闭环、保温定时、高温档、按键交互、RGB 指示、电量检测、待机唤醒。
+
+需求见 `doc/spec.md`，设计与任务分解见 `doc/plan.md`。
+
+## 目录
+
+```
+Core/ Peripheral/ Startup/ Ld/ Debug/   WCH 官方库与启动文件
+User/
+  main.c        初始化与调度循环
+  app_config.h  全部可调宏
+  board.*       引脚与 GPIO/EXTI
+  tick.*        毫秒时基
+  adc.*         ADC 单次采样
+  ntc_table.h   NTC 查表（-40~60 ℃，脚本生成）
+  thermal.*     温度换算、加热滞环
+  battery.*     电量采样与分级
+  knob.*        旋钮档位
+  led.*         RGB 效果
+  key.*         按键事件
+  power.*       关机/待机/唤醒
+  app.*         系统状态机与会话定时
+tools/gen_ntc_table.py   重新生成 ntc_table.h
+build.ps1                命令行构建
+```
+
+## 构建
+
+MRS 直接打开工程（.project / .cproject / .template）。
+
+命令行（MRS3 自带工具链）：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File build.ps1
+powershell -ExecutionPolicy Bypass -File build.ps1 -LogEnabled 0        # 发布版
+powershell -ExecutionPolicy Bypass -File build.ps1 -TimeScale 60        # 定时加速
+```
+
+输出 `obj/temp_box_v2.elf/.hex`。串口 log：PD5，115200。
+
+## 交互摘要
+
+| 操作 | 行为 |
+|---|---|
+| 短按 + 4 s 内长按 | 开机 / 关机 |
+| 独立长按 | 进入高温档（达上限红色快闪 3 min 后回落） |
+| 短按 | 重读旋钮、重置保温定时（高温档下忽略） |
+| 双击 | LED 快闪 3 次显示电量（无历史值才测量） |
+
+旋钮：P1 不定时，P2 8 min，P3 15 min。LED：加热常亮，未加热慢闪；温度按常温档 22~28 ℃ 判色（低蓝 / 区间绿 / 高红）；电量低红 / 中黄 / 高绿；开机蓝色常亮至首次测温。
+
+## 状态
+
+M0~M4 代码已完成并通过命令行编译（调试版 Flash 约 11.8 KB，RAM 约 0.58 KB；发布版约 6.2 KB / 0.45 KB），阈值与极性仍需上板标定。

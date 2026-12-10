@@ -1,0 +1,79 @@
+#include "power.h"
+#include "board.h"
+#include "tick.h"
+#include "thermal.h"
+#include "led.h"
+#include "battery.h"
+#include "app_config.h"
+
+static bool wait_long_press(void)
+{
+    uint32_t start = tick_ms();
+
+    while (board_key_pressed()) {
+        if ((uint32_t)(tick_ms() - start) >= KEY_LONG_MS) {
+            return true;
+        }
+    }
+    return false;
+}
+
+bool power_boot_check(void)
+{
+    uint32_t start;
+
+    if (!board_key_pressed()) {
+        return false;
+    }
+
+    /* A single long press at wake is accepted as power on */
+    if (wait_long_press()) {
+        return true;
+    }
+
+    /* Short press done, wait for a long press inside the window */
+    start = tick_ms();
+    while ((uint32_t)(tick_ms() - start) < POWER_WINDOW_MS) {
+        if (board_key_pressed()) {
+            if (wait_long_press()) {
+                return true;
+            }
+        } else {
+            __WFI();
+        }
+    }
+    return false;
+}
+
+void power_enter_standby(void)
+{
+    thermal_set_mode(TEMP_MODE_OFF);
+    led_set_mode(LED_MODE_OFF, LED_COLOR_OFF);
+    battery_force_off();
+
+    LOG("STANDBY\r\n");
+
+    RCC_APB1PeriphClockCmd(RCC_APB1Periph_PWR, ENABLE);
+    PWR_EnterSTANDBYMode(PWR_STANDBYEntry_WFI);
+
+    while (1) {
+    }
+}
+
+void power_shutdown(void)
+{
+    uint32_t start;
+
+    thermal_set_mode(TEMP_MODE_OFF);
+    led_set_mode(LED_MODE_OFF, LED_COLOR_OFF);
+    battery_force_off();
+    LOG("POWER OFF\r\n");
+
+    /* Wait key release so standby is not retriggered immediately */
+    start = tick_ms();
+    while (board_key_pressed() &&
+           (uint32_t)(tick_ms() - start) < KEY_RELEASE_WAIT_MS) {
+    }
+
+    power_enter_standby();
+}
