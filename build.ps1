@@ -1,7 +1,8 @@
 param(
     [string]$Toolchain = 'F:/other_software/MounRiver/MounRiver_Studio3/resources/app/resources/win32/components/WCH/Toolchain/RISC-V Embedded GCC/bin',
     [int]$LogEnabled = 1,
-    [int]$TimeScale = 1
+    [int]$TimeScale = 1,
+    [int]$FactoryTest = 0
 )
 
 $ErrorActionPreference = 'Stop'
@@ -25,6 +26,7 @@ $cflags = $arch + @(
     '-Wunused', '-Wuninitialized', '-std=gnu99',
     "-DLOG_EN=$LogEnabled",
     "-DTIME_SCALE=$TimeScale",
+    "-DFACTORY_TEST=$FactoryTest",
     '-IUser', '-IPeripheral/inc', '-ICore', '-IDebug'
 )
 $ldflags = $arch + @(

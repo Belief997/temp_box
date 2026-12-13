@@ -71,6 +71,11 @@
 #define LOG_EN                  (1)
 #endif
 
+/* 0: normal firmware, 1: factory board test */
+#ifndef FACTORY_TEST
+#define FACTORY_TEST            (0)
+#endif
+
 #if LOG_EN
 #define LOG(...)                printf(__VA_ARGS__)
 #else

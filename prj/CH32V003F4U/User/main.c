@@ -10,6 +10,7 @@
 #include "key.h"
 #include "power.h"
 #include "app.h"
+#include "factory_test.h"
 
 int main(void)
 {
@@ -29,6 +30,10 @@ int main(void)
     LOG("\r\nBOOT %uMHZ\r\n", (unsigned)(SystemCoreClock / 1000000u));
     LOG("CHIPID %08x\r\n", (unsigned)DBGMCU_GetCHIPID());
 
+#if (FACTORY_TEST)
+    factory_test_run();
+#else
+    LOG("power_enter_standby\r\n");
     if (!power_boot_check()) {
         power_enter_standby();
     }
@@ -56,4 +61,5 @@ int main(void)
             app_task();
         }
     }
+#endif
 }

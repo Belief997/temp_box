@@ -22,6 +22,7 @@ prj/CH32V003F4U/          MRS 工程（Core/ Peripheral/ Startup/ Ld/ Debug/ 工
     key.*         按键事件
     power.*       关机/待机/唤醒
     app.*         系统状态机与会话定时
+    factory_test.* 厂测模式
 tools/gen_ntc_table.py   重新生成 ntc_table.h
 build.ps1                命令行构建
 ```
@@ -36,6 +37,7 @@ MRS 直接打开 `prj/CH32V003F4U` 工程（.project / .cproject / .template）�
 powershell -ExecutionPolicy Bypass -File build.ps1
 powershell -ExecutionPolicy Bypass -File build.ps1 -LogEnabled 0        # 发布版
 powershell -ExecutionPolicy Bypass -File build.ps1 -TimeScale 60        # 定时加速
+powershell -ExecutionPolicy Bypass -File build.ps1 -FactoryTest 1       # 厂测版
 ```
 
 输出 `prj/CH32V003F4U/obj/CH32V003F4U.elf/.hex`。串口 log：PD5，115200。
@@ -56,6 +58,15 @@ python tools/gen_ntc_table.py > prj/CH32V003F4U/User/ntc_table.h
 | 双击 | LED 快闪 3 次显示电量（无历史值才测量） |
 
 旋钮：P1 不定时，P2 8 min，P3 15 min。LED：加热常亮，未加热慢闪；温度按常温档 22~28 ℃ 判色（低蓝 / 区间绿 / 高红）；电量低红 / 中黄 / 高绿；开机蓝色常亮至首次测温。
+
+## 厂测模式
+
+`-FactoryTest 1`（或 `app_config.h` 中 `FACTORY_TEST=1`）：上电即测试，不进入待机。
+
+- 0~8 s：LED 红/绿/蓝/黄每 500 ms 轮转
+- 8 s 后：LED×3、CTRL_VH、BAT_ADC_CTRL 每 2 s 整体翻转
+- 每 1 s 打印 `FT ADC ... KNOB=.. KEY=..`（NTC/旋钮/电池 ADC 原始值、档位、按键状态）
+- 所有动作均有 `FT ...` 英文日志
 
 ## 状态
 
