@@ -1,7 +1,7 @@
 # temp_box_v2 项目规划
 
 > 关联文档：`doc/spec.md`、`doc/refer/`（NTC / CH32V003 资料）
-> 版本：v0.3｜ 日期：2026-12-11（完成 M0~M4 固件实现；ADC 修正为 10 bit）
+> 版本：v0.3.1｜ 日期：2026-12-13（RGB 引脚顺序按 spec 更新为 PC1=B / PC2=R / PC3=G）
 
 ---
 
@@ -110,9 +110,9 @@
 |---|---|---|---|---|
 | 2 | PA1 | ROT_ADC1 | AIN / ADC_CH1 | 旋钮 P1=GND、P2=VDD/2、P3=VDD |
 | 3 | PA2 | TMP_ADC0 | AIN / ADC_CH0 | 10 kΩ NTC 分压，1 s 采样 |
-| 8 | PC1 | LED_R | 推挽输出 | 高亮 |
-| 9 | PC2 | LED_G | 推挽输出 | 高亮 |
-| 10 | PC3 | LED_B | 推挽输出 | 高亮 |
+| 8 | PC1 | LED_B | 推挽输出 | 高亮 |
+| 9 | PC2 | LED_R | 推挽输出 | 高亮 |
+| 10 | PC3 | LED_G | 推挽输出 | 高亮 |
 | 11 | PC4 | BAT_ADC2 | AIN / ADC_CH2 | 100 k / 47 k 分压 |
 | 12 | PC5 | BAT_ADC_CTRL | 推挽输出 | 高有效，采样前置高 |
 | 13 | PC6 | CTRL_VH | 推挽输出 | 高有效，加热片开关 |
@@ -121,6 +121,7 @@
 | 19 | PD5 | TX | AF 推挽 / USART1 | 115200 log |
 
 - ADC 参考电压 = VDD（3V3），无外部基准；**分辨率为 10 bit（0 ~ 1023）**。
+- RGB 引脚 2026-12-13 更新：PC1=LED_B、PC2=LED_R、PC3=LED_G（高有效）。
 - 旋钮接法（P2 = 3V3/2）的具体电阻网络需按实际板实测标定阈值。
 
 ### 3.2 模拟量预算

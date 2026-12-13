@@ -12,7 +12,7 @@
 ### PIN
 - 2 PA1 ROT_ADC1: 旋钮电压输入，3V3(P3),3V3/2(P2),GND(P1)
 - 3 PA2 TMP_ADC0: NTC 温度传感器电压，传感器阻值 10k, 分压 10k, datasheet 在 refer 目录下
-- 8~10 PC1~PC3 LED_R/G/B： 高使能
+- 8~10 PC1~PC3 LED_B/R/G： 高使能
 - 11 PC4 BAT_ADC2: 电池电量 adc，串联分压采样，47k/(100k+47k)
 - 12 PC5 BAT_ADC_CTRL: 电量采集使能，高有效
 - 13 PC6 CTRL_VH: 加热片使能，高有效

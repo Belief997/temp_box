@@ -5,12 +5,12 @@
 #include <stdbool.h>
 
 /* LED, high active */
-#define LED_R_PORT          GPIOC
-#define LED_R_PIN           GPIO_Pin_1
-#define LED_G_PORT          GPIOC
-#define LED_G_PIN           GPIO_Pin_2
 #define LED_B_PORT          GPIOC
-#define LED_B_PIN           GPIO_Pin_3
+#define LED_B_PIN           GPIO_Pin_1
+#define LED_R_PORT          GPIOC
+#define LED_R_PIN           GPIO_Pin_2
+#define LED_G_PORT          GPIOC
+#define LED_G_PIN           GPIO_Pin_3
 
 /* Heater switch, high active */
 #define HEATER_PORT         GPIOC
