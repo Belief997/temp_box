@@ -73,7 +73,12 @@
 
 /* 0: normal firmware, 1: factory board test */
 #ifndef FACTORY_TEST
-#define FACTORY_TEST            (0)
+#define FACTORY_TEST            (1)
+#endif
+
+/* 0: off, 1: debug bring-up mode (heater off, LED on) */
+#ifndef DEBUG_MODE
+#define DEBUG_MODE              (1)
 #endif
 
 #if LOG_EN

@@ -11,6 +11,7 @@
 #include "power.h"
 #include "app.h"
 #include "factory_test.h"
+#include "debug_mode.h"
 
 int main(void)
 {
@@ -30,7 +31,9 @@ int main(void)
     LOG("\r\nBOOT %uMHZ\r\n", (unsigned)(SystemCoreClock / 1000000u));
     LOG("CHIPID %08x\r\n", (unsigned)DBGMCU_GetCHIPID());
 
-#if (FACTORY_TEST)
+#if (DEBUG_MODE)
+    debug_mode_run();
+#elif (FACTORY_TEST)
     factory_test_run();
 #else
     LOG("power_enter_standby\r\n");

@@ -23,6 +23,7 @@ prj/CH32V003F4U/          MRS 工程（Core/ Peripheral/ Startup/ Ld/ Debug/ 工
     power.*       关机/待机/唤醒
     app.*         系统状态机与会话定时
     factory_test.* 厂测模式
+    debug_mode.*  调试模式
 tools/gen_ntc_table.py   重新生成 ntc_table.h
 build.ps1                命令行构建
 ```
@@ -34,10 +35,11 @@ MRS 直接打开 `prj/CH32V003F4U` 工程（.project / .cproject / .template）�
 命令行（MRS3 自带工具链）：
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File build.ps1
-powershell -ExecutionPolicy Bypass -File build.ps1 -LogEnabled 0        # 发布版
-powershell -ExecutionPolicy Bypass -File build.ps1 -TimeScale 60        # 定时加速
-powershell -ExecutionPolicy Bypass -File build.ps1 -FactoryTest 1       # 厂测版
+powershell -ExecutionPolicy Bypass -File build.ps1                                   # 默认：调试模式 (DEBUG_MODE=1)
+powershell -ExecutionPolicy Bypass -File build.ps1 -DebugMode 0 -FactoryTest 0       # 正式版
+powershell -ExecutionPolicy Bypass -File build.ps1 -DebugMode 0 -LogEnabled 0        # 发布版
+powershell -ExecutionPolicy Bypass -File build.ps1 -DebugMode 0 -TimeScale 60        # 定时加速
+powershell -ExecutionPolicy Bypass -File build.ps1 -DebugMode 0 -FactoryTest 1       # 厂测版
 ```
 
 输出 `prj/CH32V003F4U/obj/CH32V003F4U.elf/.hex`。串口 log：PD5，115200。
@@ -59,9 +61,13 @@ python tools/gen_ntc_table.py > prj/CH32V003F4U/User/ntc_table.h
 
 旋钮：P1 不定时，P2 8 min，P3 15 min。LED：加热常亮，未加热慢闪；温度按常温档 22~28 ℃ 判色（低蓝 / 区间绿 / 高红）；电量低红 / 中黄 / 高绿；开机蓝色常亮至首次测温。
 
+## 调试模式
+
+默认启用（`DEBUG_MODE=1` / `-DebugMode 1`）：上电直接进入调试循环，强制关闭制热使能（CTRL_VH=0），LED 蓝色常亮指示系统处于开机状态，日志输出 `DBG START` / `DBG ON LED=BLUE HEATER=OFF`。模块调试代码统一放在 `debug_mode.c`。
+
 ## 厂测模式
 
-`-FactoryTest 1`（或 `app_config.h` 中 `FACTORY_TEST=1`）：上电即测试，不进入待机。
+`-DebugMode 0 -FactoryTest 1`（或 `app_config.h` 中 `FACTORY_TEST=1`）：上电即测试，不进入待机。
 
 - 0~8 s：LED 红/绿/蓝/黄每 500 ms 轮转
 - 8 s 后：LED×3、CTRL_VH、BAT_ADC_CTRL 每 2 s 整体翻转
@@ -70,4 +76,4 @@ python tools/gen_ntc_table.py > prj/CH32V003F4U/User/ntc_table.h
 
 ## 状态
 
-M0~M4 代码已完成并通过命令行编译（调试版 Flash 约 11.8 KB，RAM 约 0.58 KB；发布版约 6.2 KB / 0.45 KB），阈值与极性仍需上板标定。
+M0~M4 代码已完成并通过命令行编译（调试版 Flash 约 11.8 KB，RAM 约 0.58 KB；发布版约 6.2 KB / 0.45 KB），阈值与极性仍需上板标定。当前 `app_config.h` 默认启用调试模式（`DEBUG_MODE=1`），出正式固件需关闭调试与厂测。
