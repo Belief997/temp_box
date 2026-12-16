@@ -22,6 +22,7 @@ static uint32_t s_hold_elapsed = 0u;
 static bool s_boot_led = false;
 static uint32_t s_boot_start = 0u;
 static uint32_t s_last_tick = 0u;
+static uint32_t s_log_last = 0u;
 static bool s_click_valid = false;
 static uint32_t s_click_ms = 0u;
 static bool s_battery_show_pending = false;
@@ -63,6 +64,7 @@ void app_init(void)
 {
     s_last_tick = tick_ms();
     s_boot_start = tick_ms();
+    s_log_last = tick_ms();
     s_boot_led = true;
     s_click_valid = false;
     s_battery_show_pending = false;
@@ -173,7 +175,7 @@ void app_task(void)
     if (s_mode == APP_MODE_BOOST && s_hold_active) {
         s_hold_elapsed += dt;
         if (s_hold_elapsed >= scale_time(BOOST_HOLD_MS)) {
-            LOG("BOOST END\r\n");
+            LOG("BOOST END %us\r\n", (unsigned)(s_hold_elapsed / 1000u));
             s_hold_active = false;
             session_start();
         }
@@ -188,7 +190,7 @@ void app_task(void)
         } else if (s_mode == APP_MODE_BOOST && !s_hold_active) {
             s_hold_active = true;
             s_hold_elapsed = 0u;
-            LOG("BOOST HOLD\r\n");
+            LOG("BOOST HOLD %us\r\n", (unsigned)(scale_time(BOOST_HOLD_MS) / 1000u));
         }
     }
 
@@ -213,6 +215,39 @@ void app_task(void)
             led_set_mode(LED_MODE_FAST, zone_color);
         } else {
             led_set_mode(LED_MODE_IDLE, zone_color);
+        }
+    }
+
+    /* 1s status log: set duration and current duration */
+    if (tick_elapsed(&s_log_last, 1000u) && thermal_has_sample()) {
+        uint32_t set_s;
+        uint32_t cur_s = 0u;
+        bool cur_valid = false;
+
+        if (s_mode == APP_MODE_BOOST) {
+            set_s = scale_time(BOOST_HOLD_MS) / 1000u;
+            if (s_hold_active) {
+                cur_s = s_hold_elapsed / 1000u;
+                cur_valid = true;
+            }
+        } else {
+            set_s = s_duration_ms / 1000u;
+            if (s_timer_started && s_duration_ms > 0u) {
+                cur_s = s_timer_elapsed / 1000u;
+                cur_valid = true;
+            }
+        }
+
+        if (cur_valid) {
+            LOG("TEMP %dC TGT %d-%d HEAT %d SET %us CUR %us\r\n",
+                (int)thermal_temp_c(), (int)thermal_target_low(),
+                (int)thermal_target_high(), (int)thermal_heater_on(),
+                (unsigned)set_s, (unsigned)cur_s);
+        } else {
+            LOG("TEMP %dC TGT %d-%d HEAT %d SET %us CUR --\r\n",
+                (int)thermal_temp_c(), (int)thermal_target_low(),
+                (int)thermal_target_high(), (int)thermal_heater_on(),
+                (unsigned)set_s);
         }
     }
 }

@@ -141,8 +141,6 @@ void thermal_task(void)
         heater_set(true);
     }
     s_force_heat = false;
-
-    LOG("TEMP %dC TGT %d-%d HEAT %d\r\n", (int)s_temp, (int)low, (int)high, (int)s_heater);
 }
 
 bool thermal_heater_on(void)
@@ -163,6 +161,28 @@ bool thermal_fault(void)
 int16_t thermal_temp_c(void)
 {
     return s_temp;
+}
+
+int8_t thermal_target_low(void)
+{
+    if (s_mode == TEMP_MODE_WARM) {
+        return TEMP_WARM_LOW_C;
+    }
+    if (s_mode == TEMP_MODE_BOOST) {
+        return TEMP_BOOST_LOW_C;
+    }
+    return 0;
+}
+
+int8_t thermal_target_high(void)
+{
+    if (s_mode == TEMP_MODE_WARM) {
+        return TEMP_WARM_HIGH_C;
+    }
+    if (s_mode == TEMP_MODE_BOOST) {
+        return TEMP_BOOST_HIGH_C;
+    }
+    return 0;
 }
 
 temp_zone_t thermal_zone(void)
