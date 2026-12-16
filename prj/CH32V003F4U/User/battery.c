@@ -46,6 +46,8 @@ void battery_task(void)
     if (s_measuring) {
         uint16_t adc;
         uint32_t mv;
+        uint32_t ratio_num;
+        uint32_t ratio_den;
 
         if ((uint32_t)(now - s_settle_start) < BAT_SETTLE_MS) {
             return;
@@ -54,8 +56,10 @@ void battery_task(void)
         adc = adc_read_avg(ADC_CH_BAT, BAT_SAMPLE_N);
         GPIO_WriteBit(BAT_CTRL_PORT, BAT_CTRL_PIN, Bit_RESET);
 
-        mv = (uint32_t)adc * VDD_MV * (BAT_DIV_TOP_OHM + BAT_DIV_BOT_OHM) /
-             (BAT_DIV_BOT_OHM * ADC_FULL);
+        /* Reduce divider ratio to avoid 32-bit overflow */
+        ratio_num = (BAT_DIV_TOP_OHM + BAT_DIV_BOT_OHM) / 1000u;
+        ratio_den = BAT_DIV_BOT_OHM / 1000u;
+        mv = (uint32_t)adc * VDD_MV * ratio_num / (ratio_den * ADC_FULL);
         s_mv = (uint16_t)mv;
 
         if (s_mv < BAT_LOW_MV) {
@@ -70,7 +74,7 @@ void battery_task(void)
         s_done = true;
         s_measuring = false;
         s_period_start = now;
-        LOG("BAT %umV LV %d\r\n", (unsigned)s_mv, (int)s_level);
+        LOG("BAT raw=%u %umV LV %d\r\n", (unsigned)adc, (unsigned)s_mv, (int)s_level);
         return;
     }
 

@@ -35,7 +35,7 @@
 
 /* Battery */
 #define BAT_SAMPLE_MS           (10000u)
-#define BAT_SETTLE_MS           (500u)
+#define BAT_SETTLE_MS           (1000u)
 #define BAT_SAMPLE_N            (16u)
 #define BAT_DIV_TOP_OHM         (100000u)
 #define BAT_DIV_BOT_OHM         (47000u)
