@@ -142,7 +142,7 @@ void thermal_task(void)
     }
     s_force_heat = false;
 
-    LOG("TEMP %dC HEAT %d\r\n", (int)s_temp, (int)s_heater);
+    LOG("TEMP %dC TGT %d-%d HEAT %d\r\n", (int)s_temp, (int)low, (int)high, (int)s_heater);
 }
 
 bool thermal_heater_on(void)
