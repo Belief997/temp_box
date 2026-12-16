@@ -58,8 +58,10 @@ void power_enter_standby(void)
     thermal_set_mode(TEMP_MODE_OFF);
     led_force_off();
     battery_force_off();
+    board_outputs_off();
 
     LOG("STANDBY\r\n");
+    board_debug_off();
 
     RCC_APB1PeriphClockCmd(RCC_APB1Periph_PWR, ENABLE);
     EXTI_ClearITPendingBit(EXTI_Line4);
@@ -78,6 +80,7 @@ void power_shutdown(void)
     thermal_set_mode(TEMP_MODE_OFF);
     led_force_off();
     battery_force_off();
+    board_outputs_off();
     LOG("POWER OFF\r\n");
 
     /* Wait key release so standby is not retriggered immediately */

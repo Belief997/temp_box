@@ -1,7 +1,7 @@
 # temp_box_v2 项目规划
 
 > 关联文档：`doc/spec.md`、`doc/refer/`（NTC / CH32V003 资料）
-> 版本：v0.6.1｜ 日期：2026-12-16（修复电池电压换算 32 位溢出）
+> 版本：v0.6.2｜ 日期：2026-12-16（关机时统一强制输出 IO 为关机电平）
 
 ---
 
@@ -333,7 +333,7 @@ flowchart TD
 - CH32V003 的 Standby 唤醒后从 WFI 之后继续执行（不是复位），`power_enter_standby()` 唤醒后调用 `NVIC_SystemReset()`，系统重新初始化并重新走开机判定。
 - "短按+长按"由"重启后测量按键时长 + 4 s 窗口"实现；直接长按 1.5 s 也允许开机（对用户更宽容，与上一代一致）。
 - 开机流程日志：`PWR KEY DOWN` / `PWR SHORT WAIT LONG` / `PWR LONG` / `PWR TIMEOUT`。
-- 关机：短按 → 记 `last_click_ms` → 4 s 内长按 → 关闭加热/LED/电量使能 → 等按键释放（≤5 s）→ 待机。
+- 关机：短按 → 记 `last_click_ms` → 4 s 内长按 → 关闭加热/LED/电量使能（`board_outputs_off()` 强制 LED×3、CTRL_VH、BAT_ADC_CTRL 为低）→ 等按键释放（≤5 s）→ 待机（`board_debug_off()` 关 USART1 并将 PD5 置下拉高阻）。
 
 ### 5.3 温度控制
 

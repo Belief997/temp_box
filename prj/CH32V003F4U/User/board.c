@@ -72,6 +72,28 @@ void board_init(void)
     NVIC_Init(&nvic);
 }
 
+void board_outputs_off(void)
+{
+    /* Force all control outputs to their off level */
+    GPIO_WriteBit(LED_R_PORT, LED_R_PIN, Bit_RESET);
+    GPIO_WriteBit(LED_G_PORT, LED_G_PIN, Bit_RESET);
+    GPIO_WriteBit(LED_B_PORT, LED_B_PIN, Bit_RESET);
+    GPIO_WriteBit(HEATER_PORT, HEATER_PIN, Bit_RESET);
+    GPIO_WriteBit(BAT_CTRL_PORT, BAT_CTRL_PIN, Bit_RESET);
+}
+
+void board_debug_off(void)
+{
+    GPIO_InitTypeDef gpio = {0};
+
+    /* Release UART TX to high-Z pulldown so no output is driven */
+    USART_Cmd(USART1, DISABLE);
+    gpio.GPIO_Pin = GPIO_Pin_5;
+    gpio.GPIO_Mode = GPIO_Mode_IPD;
+    gpio.GPIO_Speed = GPIO_Speed_30MHz;
+    GPIO_Init(GPIOD, &gpio);
+}
+
 bool board_key_pressed(void)
 {
     return GPIO_ReadInputDataBit(KEY_PORT, KEY_PIN) == Bit_RESET;

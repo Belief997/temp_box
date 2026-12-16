@@ -25,6 +25,8 @@
 #define KEY_PIN             GPIO_Pin_4
 
 void board_init(void);
+void board_outputs_off(void);
+void board_debug_off(void);
 bool board_key_pressed(void);
 
 #endif /* BOARD_H */
