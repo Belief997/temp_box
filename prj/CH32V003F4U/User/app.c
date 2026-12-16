@@ -74,6 +74,18 @@ void app_init(void)
     session_start();
 }
 
+static void boost_retrigger(void)
+{
+    if (thermal_temp_c() >= TEMP_BOOST_HIGH_C) {
+        s_hold_active = true;
+        s_hold_elapsed = 0u;
+    } else {
+        s_hold_active = false;
+        s_hold_elapsed = 0u;
+    }
+    thermal_set_mode(TEMP_MODE_BOOST);
+}
+
 void app_on_key(key_event_t ev)
 {
     uint32_t now = tick_ms();
@@ -92,14 +104,7 @@ void app_on_key(key_event_t ev)
             thermal_set_mode(TEMP_MODE_BOOST);
             LOG("BOOST START\r\n");
         } else {
-            if (thermal_temp_c() >= TEMP_BOOST_HIGH_C) {
-                s_hold_active = true;
-                s_hold_elapsed = 0u;
-            } else {
-                s_hold_active = false;
-                s_hold_elapsed = 0u;
-            }
-            thermal_set_mode(TEMP_MODE_BOOST);
+            boost_retrigger();
             LOG("BOOST RETRIGGER\r\n");
         }
         return;
@@ -112,7 +117,8 @@ void app_on_key(key_event_t ev)
             session_start();
             LOG("SESSION RESET\r\n");
         } else {
-            LOG("CLICK IGNORED\r\n");
+            boost_retrigger();
+            LOG("BOOST RETRIGGER CLICK\r\n");
         }
         return;
     }
