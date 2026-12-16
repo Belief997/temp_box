@@ -22,11 +22,14 @@ static uint8_t debounce_scans(void)
 
 void key_init(void)
 {
-    s_raw = 0u;
-    s_stable = 0u;
-    s_pressed = false;
-    s_in_press = false;
-    s_long_sent = false;
+    bool pressed = board_key_pressed();
+
+    /* Ignore a key already held at init until it is released */
+    s_raw = pressed ? 1u : 0u;
+    s_stable = debounce_scans();
+    s_pressed = pressed;
+    s_in_press = pressed;
+    s_long_sent = pressed;
     s_pending_click = false;
     s_event = KEY_NONE;
 }

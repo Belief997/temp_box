@@ -6,6 +6,12 @@
 #include "battery.h"
 #include "app_config.h"
 
+static void wait_release(void)
+{
+    while (board_key_pressed()) {
+    }
+}
+
 static bool wait_long_press(void)
 {
     uint32_t start = tick_ms();
@@ -43,8 +49,7 @@ bool power_boot_check(void)
     /* Power on requires short press followed by long press */
     if (!wait_short_release()) {
         LOG("PWR LONG IGNORED\r\n");
-        while (board_key_pressed()) {
-        }
+        wait_release();
         return false;
     }
 
@@ -55,6 +60,7 @@ bool power_boot_check(void)
     while ((uint32_t)(tick_ms() - start) < POWER_WINDOW_MS) {
         if (board_key_pressed()) {
             if (wait_long_press()) {
+                wait_release();
                 LOG("PWR LONG OK\r\n");
                 return true;
             }
