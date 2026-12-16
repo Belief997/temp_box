@@ -62,6 +62,7 @@ static void session_start(void)
 
 void app_init(void)
 {
+    key_suppress_until_release();
     s_last_tick = tick_ms();
     s_boot_start = tick_ms();
     s_log_last = tick_ms();
@@ -71,7 +72,7 @@ void app_init(void)
     s_hold_active = false;
     s_hold_elapsed = 0u;
 
-    led_set_mode(LED_MODE_BOOT, LED_COLOR_BLUE);
+    led_set_mode(LED_MODE_BOOT, LED_COLOR_WHITE);
     battery_request();
     session_start();
 }
@@ -105,9 +106,11 @@ void app_on_key(key_event_t ev)
             s_hold_elapsed = 0u;
             thermal_set_mode(TEMP_MODE_BOOST);
             LOG("BOOST START\r\n");
+            led_flash_once(LED_COLOR_RED);
         } else {
             boost_retrigger();
             LOG("BOOST RETRIGGER\r\n");
+            led_flash_once(LED_COLOR_RED);
         }
         return;
     }
@@ -118,9 +121,11 @@ void app_on_key(key_event_t ev)
         if (s_mode == APP_MODE_WARM) {
             session_start();
             LOG("SESSION RESET\r\n");
+            led_flash_once(LED_COLOR_ORANGE);
         } else {
             boost_retrigger();
             LOG("BOOST RETRIGGER CLICK\r\n");
+            led_flash_once(LED_COLOR_RED);
         }
         return;
     }
@@ -194,8 +199,12 @@ void app_task(void)
         }
     }
 
-    /* Base LED, battery flash has higher priority */
-    if (!s_boot_led && !led_battery_busy()) {
+    /* Boot indication has top priority, then battery/flash busy */
+    if (s_boot_led) {
+        if (!led_busy()) {
+            led_set_mode(LED_MODE_BOOT, LED_COLOR_WHITE);
+        }
+    } else if (!led_busy()) {
         led_color_t zone_color;
         temp_zone_t zone = thermal_zone();
 

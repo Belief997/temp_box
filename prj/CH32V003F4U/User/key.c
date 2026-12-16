@@ -34,6 +34,20 @@ void key_init(void)
     s_event = KEY_NONE;
 }
 
+void key_suppress_until_release(void)
+{
+    bool pressed = board_key_pressed();
+
+    /* Ignore current press until release (e.g. after power-on hold) */
+    s_raw = pressed ? 1u : 0u;
+    s_stable = debounce_scans();
+    s_pressed = pressed;
+    s_in_press = pressed;
+    s_long_sent = pressed;
+    s_pending_click = false;
+    s_event = KEY_NONE;
+}
+
 void key_task(void)
 {
     uint32_t now = tick_ms();

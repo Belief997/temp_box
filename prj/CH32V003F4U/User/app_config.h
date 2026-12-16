@@ -52,6 +52,7 @@
 #define BAT_FLASH_OFF_MS        (80u)
 #define BAT_FLASH_TIMES         (3u)
 #define LED_BOOT_MIN_MS         (500u)
+#define LED_FLASH_MS            (200u)
 
 /* ADC calibration, CH32V003 ADC is 10 bit */
 #define VDD_MV                  (3300u)

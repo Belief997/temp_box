@@ -11,6 +11,7 @@ typedef enum {
 } key_event_t;
 
 void key_init(void);
+void key_suppress_until_release(void);
 void key_task(void);
 key_event_t key_get_event(void);
 

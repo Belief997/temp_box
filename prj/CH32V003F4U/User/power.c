@@ -60,7 +60,6 @@ bool power_boot_check(void)
     while ((uint32_t)(tick_ms() - start) < POWER_WINDOW_MS) {
         if (board_key_pressed()) {
             if (wait_long_press()) {
-                wait_release();
                 LOG("PWR LONG OK\r\n");
                 return true;
             }

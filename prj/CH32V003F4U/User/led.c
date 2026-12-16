@@ -10,9 +10,11 @@ static bool s_done = false;
 
 static void write_color(led_color_t color)
 {
-    BitAction r = (color == LED_COLOR_RED || color == LED_COLOR_YELLOW) ? Bit_SET : Bit_RESET;
-    BitAction g = (color == LED_COLOR_GREEN || color == LED_COLOR_YELLOW) ? Bit_SET : Bit_RESET;
-    BitAction b = (color == LED_COLOR_BLUE) ? Bit_SET : Bit_RESET;
+    BitAction r = (color == LED_COLOR_RED || color == LED_COLOR_YELLOW ||
+                   color == LED_COLOR_ORANGE || color == LED_COLOR_WHITE) ? Bit_SET : Bit_RESET;
+    BitAction g = (color == LED_COLOR_GREEN || color == LED_COLOR_YELLOW ||
+                   color == LED_COLOR_ORANGE || color == LED_COLOR_WHITE) ? Bit_SET : Bit_RESET;
+    BitAction b = (color == LED_COLOR_BLUE || color == LED_COLOR_WHITE) ? Bit_SET : Bit_RESET;
 
     GPIO_WriteBit(LED_R_PORT, LED_R_PIN, r);
     GPIO_WriteBit(LED_G_PORT, LED_G_PIN, g);
@@ -46,6 +48,14 @@ void led_force_off(void)
     write_color(LED_COLOR_OFF);
 }
 
+void led_flash_once(led_color_t color)
+{
+    s_mode = LED_MODE_ONCE;
+    s_color = color;
+    s_start = tick_ms();
+    s_done = false;
+}
+
 void led_flash_battery(bat_level_t level)
 {
     led_color_t color;
@@ -60,9 +70,9 @@ void led_flash_battery(bat_level_t level)
     led_set_mode(LED_MODE_BAT_FLASH, color);
 }
 
-bool led_battery_busy(void)
+bool led_busy(void)
 {
-    return s_mode == LED_MODE_BAT_FLASH && !s_done;
+    return (s_mode == LED_MODE_BAT_FLASH || s_mode == LED_MODE_ONCE) && !s_done;
 }
 
 void led_task(void)
@@ -76,7 +86,7 @@ void led_task(void)
         break;
 
     case LED_MODE_BOOT:
-        write_color(LED_COLOR_BLUE);
+        write_color(LED_COLOR_WHITE);
         break;
 
     case LED_MODE_IDLE:
@@ -106,8 +116,18 @@ void led_task(void)
         break;
     }
 
+    case LED_MODE_ONCE:
+        if (el < LED_FLASH_MS) {
+            write_color(s_color);
+        } else {
+            write_color(LED_COLOR_OFF);
+            s_done = true;
+        }
+        break;
+
     default:
         write_color(LED_COLOR_OFF);
         break;
     }
 }
+
