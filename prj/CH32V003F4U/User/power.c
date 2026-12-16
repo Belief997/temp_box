@@ -18,6 +18,18 @@ static bool wait_long_press(void)
     return false;
 }
 
+static bool wait_short_release(void)
+{
+    uint32_t start = tick_ms();
+
+    while (board_key_pressed()) {
+        if ((uint32_t)(tick_ms() - start) >= KEY_LONG_MS) {
+            return false;
+        }
+    }
+    return true;
+}
+
 bool power_boot_check(void)
 {
     uint32_t start;
@@ -28,20 +40,22 @@ bool power_boot_check(void)
 
     LOG("PWR KEY DOWN\r\n");
 
-    /* A single long press at wake is accepted as power on */
-    if (wait_long_press()) {
-        LOG("PWR LONG\r\n");
-        return true;
+    /* Power on requires short press followed by long press */
+    if (!wait_short_release()) {
+        LOG("PWR LONG IGNORED\r\n");
+        while (board_key_pressed()) {
+        }
+        return false;
     }
 
     LOG("PWR SHORT WAIT LONG\r\n");
 
-    /* Short press done, wait for a long press inside the window */
+    /* Wait for a long press inside the window */
     start = tick_ms();
     while ((uint32_t)(tick_ms() - start) < POWER_WINDOW_MS) {
         if (board_key_pressed()) {
             if (wait_long_press()) {
-                LOG("PWR LONG\r\n");
+                LOG("PWR LONG OK\r\n");
                 return true;
             }
             LOG("PWR SHORT AGAIN\r\n");
