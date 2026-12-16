@@ -207,10 +207,10 @@ void app_task(void)
 
         if (thermal_fault()) {
             led_set_mode(LED_MODE_IDLE, LED_COLOR_RED);
-        } else if (s_mode == APP_MODE_BOOST && s_hold_active) {
-            led_set_mode(LED_MODE_FAST, LED_COLOR_RED);
         } else if (thermal_heater_on()) {
             led_set_mode(LED_MODE_HEAT, zone_color);
+        } else if (s_mode == APP_MODE_BOOST && s_hold_active) {
+            led_set_mode(LED_MODE_FAST, zone_color);
         } else {
             led_set_mode(LED_MODE_IDLE, zone_color);
         }
