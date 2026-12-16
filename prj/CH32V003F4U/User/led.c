@@ -38,6 +38,14 @@ void led_set_mode(led_mode_t mode, led_color_t color)
     s_done = false;
 }
 
+void led_force_off(void)
+{
+    s_mode = LED_MODE_OFF;
+    s_color = LED_COLOR_OFF;
+    s_done = false;
+    write_color(LED_COLOR_OFF);
+}
+
 void led_flash_battery(bat_level_t level)
 {
     led_color_t color;

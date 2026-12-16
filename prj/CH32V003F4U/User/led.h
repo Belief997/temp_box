@@ -23,6 +23,7 @@ typedef enum {
 
 void led_init(void);
 void led_set_mode(led_mode_t mode, led_color_t color);
+void led_force_off(void);
 void led_flash_battery(bat_level_t level);
 bool led_battery_busy(void);
 void led_task(void);

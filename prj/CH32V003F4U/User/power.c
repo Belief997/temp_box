@@ -56,7 +56,7 @@ bool power_boot_check(void)
 void power_enter_standby(void)
 {
     thermal_set_mode(TEMP_MODE_OFF);
-    led_set_mode(LED_MODE_OFF, LED_COLOR_OFF);
+    led_force_off();
     battery_force_off();
 
     LOG("STANDBY\r\n");
@@ -76,7 +76,7 @@ void power_shutdown(void)
     uint32_t start;
 
     thermal_set_mode(TEMP_MODE_OFF);
-    led_set_mode(LED_MODE_OFF, LED_COLOR_OFF);
+    led_force_off();
     battery_force_off();
     LOG("POWER OFF\r\n");
 
