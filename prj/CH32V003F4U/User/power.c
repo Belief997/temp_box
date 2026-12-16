@@ -26,22 +26,30 @@ bool power_boot_check(void)
         return false;
     }
 
+    LOG("PWR KEY DOWN\r\n");
+
     /* A single long press at wake is accepted as power on */
     if (wait_long_press()) {
+        LOG("PWR LONG\r\n");
         return true;
     }
+
+    LOG("PWR SHORT WAIT LONG\r\n");
 
     /* Short press done, wait for a long press inside the window */
     start = tick_ms();
     while ((uint32_t)(tick_ms() - start) < POWER_WINDOW_MS) {
         if (board_key_pressed()) {
             if (wait_long_press()) {
+                LOG("PWR LONG\r\n");
                 return true;
             }
+            LOG("PWR SHORT AGAIN\r\n");
         } else {
             __WFI();
         }
     }
+    LOG("PWR TIMEOUT\r\n");
     return false;
 }
 
@@ -54,8 +62,11 @@ void power_enter_standby(void)
     LOG("STANDBY\r\n");
 
     RCC_APB1PeriphClockCmd(RCC_APB1Periph_PWR, ENABLE);
+    EXTI_ClearITPendingBit(EXTI_Line4);
     PWR_EnterSTANDBYMode(PWR_STANDBYEntry_WFI);
 
+    /* Standby wake resumes after WFI, reset for a clean restart */
+    NVIC_SystemReset();
     while (1) {
     }
 }

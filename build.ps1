@@ -3,7 +3,7 @@ param(
     [int]$LogEnabled = 1,
     [int]$TimeScale = 1,
     [int]$FactoryTest = 0,
-    [int]$DebugMode = 1
+    [int]$DebugMode = 0
 )
 
 $ErrorActionPreference = 'Stop'
