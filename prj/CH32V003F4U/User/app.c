@@ -23,8 +23,6 @@ static bool s_boot_led = false;
 static uint32_t s_boot_start = 0u;
 static uint32_t s_last_tick = 0u;
 static uint32_t s_log_last = 0u;
-static bool s_click_valid = false;
-static uint32_t s_click_ms = 0u;
 static bool s_battery_show_pending = false;
 
 static uint32_t scale_time(uint32_t ms)
@@ -67,7 +65,6 @@ void app_init(void)
     s_boot_start = tick_ms();
     s_log_last = tick_ms();
     s_boot_led = true;
-    s_click_valid = false;
     s_battery_show_pending = false;
     s_hold_active = false;
     s_hold_elapsed = 0u;
@@ -91,15 +88,12 @@ static void boost_retrigger(void)
 
 void app_on_key(key_event_t ev)
 {
-    uint32_t now = tick_ms();
+    if (ev == KEY_PAIR_LONG) {
+        LOG("KEY OFF\r\n");
+        power_shutdown();
+    }
 
     if (ev == KEY_LONG) {
-        if (s_click_valid && (uint32_t)(now - s_click_ms) <= POWER_WINDOW_MS) {
-            LOG("KEY OFF\r\n");
-            power_shutdown();
-        }
-        s_click_valid = false;
-
         if (s_mode == APP_MODE_WARM) {
             s_mode = APP_MODE_BOOST;
             s_hold_active = false;
@@ -116,8 +110,6 @@ void app_on_key(key_event_t ev)
     }
 
     if (ev == KEY_CLICK) {
-        s_click_valid = true;
-        s_click_ms = now;
         if (s_mode == APP_MODE_WARM) {
             session_start();
             LOG("SESSION RESET\r\n");
@@ -131,7 +123,6 @@ void app_on_key(key_event_t ev)
     }
 
     if (ev == KEY_DOUBLE) {
-        s_click_valid = false;
         if (battery_has_value()) {
             led_flash_battery(battery_level());
             LOG("BAT SHOW %umV\r\n", (unsigned)battery_mv());

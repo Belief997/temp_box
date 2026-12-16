@@ -7,7 +7,8 @@ typedef enum {
     KEY_NONE = 0,
     KEY_CLICK,
     KEY_DOUBLE,
-    KEY_LONG
+    KEY_LONG,
+    KEY_PAIR_LONG
 } key_event_t;
 
 void key_init(void);

@@ -9,6 +9,7 @@ static bool s_pressed = false;
 static bool s_in_press = false;
 static bool s_long_sent = false;
 static bool s_pending_click = false;
+static bool s_click_valid = false;
 static uint32_t s_press_ms = 0u;
 static uint32_t s_last_click_ms = 0u;
 static key_event_t s_event = KEY_NONE;
@@ -31,6 +32,7 @@ void key_init(void)
     s_in_press = pressed;
     s_long_sent = pressed;
     s_pending_click = false;
+    s_click_valid = false;
     s_event = KEY_NONE;
 }
 
@@ -45,6 +47,7 @@ void key_suppress_until_release(void)
     s_in_press = pressed;
     s_long_sent = pressed;
     s_pending_click = false;
+    s_click_valid = false;
     s_event = KEY_NONE;
 }
 
@@ -74,10 +77,17 @@ void key_task(void)
                 if (s_pending_click &&
                     (uint32_t)(now - s_last_click_ms) <= KEY_DOUBLE_MS) {
                     s_pending_click = false;
+                    s_click_valid = false;
                     s_event = KEY_DOUBLE;
+                } else if (s_pending_click) {
+                    /* Emit delayed click, queue this release as new click */
+                    s_event = KEY_CLICK;
+                    s_last_click_ms = now;
+                    s_click_valid = true;
                 } else {
                     s_pending_click = true;
                     s_last_click_ms = now;
+                    s_click_valid = true;
                 }
             }
         }
@@ -86,11 +96,18 @@ void key_task(void)
     if (s_in_press && !s_long_sent &&
         (uint32_t)(now - s_press_ms) >= KEY_LONG_MS) {
         s_long_sent = true;
+        if (s_click_valid &&
+            (uint32_t)(now - s_last_click_ms) <= POWER_WINDOW_MS) {
+            s_event = KEY_PAIR_LONG;
+        } else {
+            s_event = KEY_LONG;
+        }
         s_pending_click = false;
-        s_event = KEY_LONG;
+        s_click_valid = false;
     }
 
-    if (s_pending_click && (uint32_t)(now - s_last_click_ms) > KEY_DOUBLE_MS) {
+    if (s_pending_click && !s_in_press &&
+        (uint32_t)(now - s_last_click_ms) > KEY_CLICK_CONFIRM_MS) {
         s_pending_click = false;
         s_event = KEY_CLICK;
     }

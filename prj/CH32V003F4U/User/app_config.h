@@ -30,7 +30,8 @@
 #define KEY_DEBOUNCE_MS         (30u)
 #define KEY_LONG_MS             (1500u)
 #define KEY_DOUBLE_MS           (350u)
-#define POWER_WINDOW_MS         (4000u)
+#define KEY_CLICK_CONFIRM_MS    (800u)
+#define POWER_WINDOW_MS         (2500u)
 #define KEY_RELEASE_WAIT_MS     (5000u)
 
 /* Battery */
